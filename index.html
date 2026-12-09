@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Algorithm & Matrix Visualizer — Interactive single-page web application for visualizing sorting algorithms and 2D grid pathfinding." />
+  <title>Algorithm &amp; Matrix Visualizer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </div>
+        <div>
+          <h1>Algorithm &amp; Matrix Visualizer</h1>
+          <p class="subtitle">Interactive Sorting &amp; 2D Pathfinding Studio &middot; Vanilla HTML5 / CSS3 / JS</p>
+        </div>
+      </div>
+
+      <nav class="tab-nav" role="tablist" aria-label="Visualizer Modes">
+        <button
+          id="tab-btn-sorting"
+          class="tab-btn active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-sorting"
+          data-tab="sorting"
+          type="button"
+        >
+          <span class="tab-dot"></span>
+          Sorting Visualizer
+        </button>
+        <button
+          id="tab-btn-pathfinding"
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-pathfinding"
+          data-tab="pathfinding"
+          type="button"
+        >
+          <span class="tab-dot"></span>
+          Pathfinding &amp; Matrix Grid
+        </button>
+      </nav>
+    </header>
+
+    <main class="main-content">
+      <!-- ==================== TAB 1: SORTING VISUALIZER ==================== -->
+      <section
+        id="panel-sorting"
+        class="tab-panel active"
+        role="tabpanel"
+        aria-labelledby="tab-btn-sorting"
+      >
+        <div class="controls-card">
+          <div class="control-group">
+            <label for="sort-algo-select">Algorithm</label>
+            <select id="sort-algo-select" class="select-input">
+              <option value="bubble">Bubble Sort</option>
+              <option value="selection">Selection Sort</option>
+              <option value="insertion">Insertion Sort</option>
+              <option value="merge">Merge Sort</option>
+              <option value="quick">Quick Sort</option>
+              <option value="heap">Heap Sort</option>
+            </select>
+          </div>
+
+          <div class="control-group slider-group">
+            <div class="label-row">
+              <label for="array-size-slider">Array Size</label>
+              <span id="array-size-value" class="mono-badge">40</span>
+            </div>
+            <input
+              id="array-size-slider"
+              type="range"
+              min="10"
+              max="80"
+              value="40"
+              step="1"
+            />
+          </div>
+
+          <div class="control-group slider-group">
+            <div class="label-row">
+              <label for="sort-speed-slider">Speed</label>
+              <span id="sort-speed-value" class="mono-badge">65%</span>
+            </div>
+            <input
+              id="sort-speed-slider"
+              type="range"
+              min="1"
+              max="100"
+              value="65"
+              step="1"
+            />
+          </div>
+
+          <div class="button-group">
+            <button id="btn-generate-array" class="btn btn-secondary" type="button">
+              Generate New Array
+            </button>
+            <button id="btn-sort-start-pause" class="btn btn-primary" type="button">
+              Start
+            </button>
+            <button id="btn-sort-step" class="btn btn-outline" type="button">
+              Step Forward
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Telemetry Bar -->
+        <div class="telemetry-bar" aria-live="polite">
+          <div class="telemetry-item">
+            <span class="telemetry-label">Algorithm</span>
+            <span id="tel-sort-name" class="telemetry-value">Bubble Sort</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">Time Complexity</span>
+            <span id="tel-sort-time-complexity" class="telemetry-value mono">O(n&sup2;)</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">Space Complexity</span>
+            <span id="tel-sort-space-complexity" class="telemetry-value mono">O(1)</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">Comparisons</span>
+            <span id="tel-sort-comparisons" class="telemetry-value mono accent-amber">0</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">Swaps / Writes</span>
+            <span id="tel-sort-swaps" class="telemetry-value mono accent-red">0</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">Elapsed Time</span>
+            <span id="tel-sort-elapsed" class="telemetry-value mono accent-emerald">0.00 s</span>
+          </div>
+        </div>
+
+        <!-- Legend -->
+        <div class="legend-bar">
+          <div class="legend-item"><span class="swatch swatch-default"></span>Default</div>
+          <div class="legend-item"><span class="swatch swatch-comparing"></span>Comparing</div>
+          <div class="legend-item"><span class="swatch swatch-swapping"></span>Swapping</div>
+          <div class="legend-item"><span class="swatch swatch-pivot"></span>Pivot</div>
+          <div class="legend-item"><span class="swatch swatch-sorted"></span>Sorted</div>
+          <div class="legend-status" id="sort-status-text">Ready</div>
+        </div>
+
+        <!-- Bars Stage -->
+        <div class="stage-card sorting-stage">
+          <div id="bars-container" class="bars-container" aria-label="Sorting visualization bars"></div>
+        </div>
+      </section>
+
+      <!-- ==================== TAB 2: PATHFINDING & MATRIX GRID ==================== -->
+      <section
+        id="panel-pathfinding"
+        class="tab-panel"
+        role="tabpanel"
+        aria-labelledby="tab-btn-pathfinding"
+        hidden
+      >
+        <div class="controls-card">
+          <div class="control-group">
+            <label for="path-algo-select">Pathfinding Algorithm</label>
+            <select id="path-algo-select" class="select-input">
+              <option value="bfs">BFS (Breadth-First Search)</option>
+              <option value="dfs">DFS (Depth-First Search)</option>
+              <option value="dijkstra">Dijkstra's Algorithm</option>
+            </select>
+          </div>
+
+          <div class="control-group slider-group">
+            <div class="label-row">
+              <label for="path-speed-slider">Animation Speed</label>
+              <span id="path-speed-value" class="mono-badge">75%</span>
+            </div>
+            <input
+              id="path-speed-slider"
+              type="range"
+              min="1"
+              max="100"
+              value="75"
+              step="1"
+            />
+          </div>
+
+          <div class="button-group">
+            <button id="btn-path-visualize" class="btn btn-primary" type="button">
+              Visualize Path
+            </button>
+            <button id="btn-generate-maze" class="btn btn-secondary" type="button">
+              Generate Random Maze
+            </button>
+            <button id="btn-clear-path" class="btn btn-outline" type="button">
+              Clear Path
+            </button>
+            <button id="btn-clear-board" class="btn btn-danger-outline" type="button">
+              Clear Board
+            </button>
+          </div>
+        </div>
+
+        <!-- Pathfinding Telemetry -->
+        <div class="telemetry-bar" aria-live="polite">
+          <div class="telemetry-item">
+            <span class="telemetry-label">Algorithm</span>
+            <span id="tel-path-name" class="telemetry-value">Breadth-First Search</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">Complexity</span>
+            <span id="tel-path-complexity" class="telemetry-value mono">O(V + E)</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">Shortest Path</span>
+            <span id="tel-path-optimal" class="telemetry-value">Guaranteed</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">Visited Nodes</span>
+            <span id="tel-path-visited" class="telemetry-value mono accent-sky">0</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">Path Length</span>
+            <span id="tel-path-length" class="telemetry-value mono accent-amber">0</span>
+          </div>
+          <div class="telemetry-item">
+            <span class="telemetry-label">Elapsed Time</span>
+            <span id="tel-path-elapsed" class="telemetry-value mono accent-emerald">0.00 s</span>
+          </div>
+        </div>
+
+        <!-- Grid Legend -->
+        <div class="legend-bar">
+          <div class="legend-item"><span class="swatch swatch-start"></span>Start (Drag)</div>
+          <div class="legend-item"><span class="swatch swatch-end"></span>End (Drag)</div>
+          <div class="legend-item"><span class="swatch swatch-wall"></span>Wall (Click/Drag)</div>
+          <div class="legend-item"><span class="swatch swatch-frontier"></span>Frontier</div>
+          <div class="legend-item"><span class="swatch swatch-visited"></span>Visited</div>
+          <div class="legend-item"><span class="swatch swatch-shortest"></span>Shortest Path</div>
+          <div class="legend-status" id="path-status-text">Draw walls or drag Start/End nodes</div>
+        </div>
+
+        <!-- 20x40 Matrix Grid -->
+        <div class="stage-card grid-stage">
+          <div id="grid-container" class="grid-container" role="grid" aria-label="20 by 40 Pathfinding Matrix Grid"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer">
+      <span>Semester 5 &middot; Advanced Web Programming (AWP) Portfolio</span>
+      <span>Zero Dependencies &middot; Pure HTML5, CSS3 &amp; Vanilla ES6+</span>
+    </footer>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
